@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}{{ employee.first_name }} {{ employee.last_name }} - A2Z Workhub{% endblock %}
+{% block page_title %}Employee Profile{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-center mb-4">
+            <div class="w-24 h-24 bg-blue-500 rounded-full mx-auto flex items-center justify-center text-white text-3xl font-bold">
+                {{ employee.first_name[0] }}{{ employee.last_name[0] }}
+            </div>
+            <h2 class="text-2xl font-bold mt-4">{{ employee.first_name }} {{ employee.last_name }}</h2>
+            <p class="text-gray-600">{{ employee.position }}</p>
+            <span class="inline-block mt-2 px-3 py-1 text-xs rounded-full {% if employee.status == 'active' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                {{ employee.status }}
+            </span>
+        </div>
+        <div class="border-t pt-4 space-y-3">
+            <div>
+                <p class="text-sm text-gray-600">Email</p>
+                <p class="font-medium">{{ employee.email }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-600">Phone</p>
+                <p class="font-medium">{{ employee.phone or '-' }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-600">Department</p>
+                <p class="font-medium">{{ employee.department.name if employee.department else '-' }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-600">Date of Birth</p>
+                <p class="font-medium">{{ employee.date_of_birth.strftime('%B %d, %Y') if employee.date_of_birth else '-' }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-600">Hire Date</p>
+                <p class="font-medium">{{ employee.hire_date.strftime('%B %d, %Y') }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-600">Salary</p>
+                <p class="font-medium">₹{{ employee.salary }}</p>
+            </div>
+        </div>
+        {% if current_user.role in ['HR', 'Manager'] %}
+        <div class="mt-6 space-y-2">
+            <a href="{{ url_for('edit_employee', id=employee.id) }}" class="block w-full bg-blue-500 hover:bg-blue-600 text-white text-center px-4 py-2 rounded">
+                Edit Profile
+            </a>
+
+            <a href="{{ url_for('generate_qr', id=employee.id) }}"
+               class="block w-full bg-green-600 hover:bg-green-700 text-white text-center px-4 py-2 rounded">
+                Generate QR Code
+            </a>
+            
+            <form method="POST" action="{{ url_for('delete_employee', id=employee.id) }}" onsubmit="return confirm('Are you sure you want to delete this employee?');">
+                <button type="submit" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded">
+                    Delete Employee
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">Recent Attendance</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">Date</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">Status</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">Check In</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">Check Out</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for record in attendance_records %}
+                        <tr>
+                            <td class="px-4 py-2">{{ record.date }}</td>
+                            <td class="px-4 py-2">{{ record.status }}</td>
+                            <td class="px-4 py-2">{{ record.check_in or '-' }}</td>
+                            <td class="px-4 py-2">{{ record.check_out or '-' }}</td>
+                            <td class="px-4 py-2">{{ record.hours_worked }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% if not attendance_records %}
+                        <tr>
+                            <td colspan="5" class="px-4 py-4 text-center text-gray-500">No attendance records</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">Recent Leave Requests</h3>
+            <div class="space-y-3">
+                {% for leave in leave_records %}
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                    <div>
+                        <p class="font-medium">{{ leave.leave_type.name }}</p>
+                        <p class="text-sm text-gray-600">{{ leave.start_date }} to {{ leave.end_date }} ({{ leave.days }} days)</p>
+                    </div>
+                    <span class="px-3 py-1 text-xs rounded-full {% if leave.status == 'approved' %}bg-green-100 text-green-800{% elif leave.status == 'rejected' %}bg-red-100 text-red-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                        {{ leave.status }}
+                    </span>
+                </div>
+                {% endfor %}
+                {% if not leave_records %}
+                <p class="text-gray-500 text-center">No leave requests</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">Recent Payroll</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">Month</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">Gross Salary</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">Deductions</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">Net Salary</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for payroll in payroll_records %}
+                        <tr>
+                            <td class="px-4 py-2">{{ payroll.month.strftime('%B %Y') }}</td>
+                            <td class="px-4 py-2">₹{{ payroll.gross_salary }}</td>
+                            <td class="px-4 py-2">₹{{ payroll.deductions }}</td>
+                            <td class="px-4 py-2">₹{{ payroll.net_salary }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% if not payroll_records %}
+                        <tr>
+                            <td colspan="4" class="px-4 py-4 text-center text-gray-500">No payroll records</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

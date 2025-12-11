@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}A2Z Workhub{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+</head>
+<body class="bg-gray-100">
+
+{% if current_user.is_authenticated %}
+
+<div class="min-h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- MOBILE BACKDROP -->
+    <div id="sidebar-backdrop"
+         class="fixed inset-0 bg-black bg-opacity-40 z-30 hidden md:hidden"
+         onclick="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+           class="w-64 bg-gray-800 text-white flex-shrink-0
+                  fixed inset-y-0 left-0 transform -translate-x-full
+                  md:translate-x-0 md:relative
+                  transition-transform duration-200 ease-in-out z-40">
+
+        <div class="p-4 border-b border-gray-700 flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold">A2Z Workhub</h1>
+                <p class="text-sm text-gray-400">Management System</p>
+            </div>
+            <!-- close icon on mobile -->
+            <button class="md:hidden text-gray-300" onclick="toggleSidebar()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <nav class="mt-4">
+            {% if current_user.role == 'Employee' %}
+                <a href="{{ url_for('employee_dashboard') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint == 'employee_dashboard' %}bg-gray-700{% endif %}">
+                    <i class="fas fa-home mr-2"></i> My Dashboard
+                </a>
+                <a href="{{ url_for('my_profile') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint == 'my_profile' %}bg-gray-700{% endif %}">
+                    <i class="fas fa-user mr-2"></i> My Profile
+                </a>
+                <a href="{{ url_for('my_attendance') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint == 'my_attendance' %}bg-gray-700{% endif %}">
+                    <i class="fas fa-clock mr-2"></i> My Attendance
+                </a>
+                <a href="{{ url_for('my_leaves') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint in ['my_leaves', 'apply_leave'] %}bg-gray-700{% endif %}">
+                    <i class="fas fa-calendar-alt mr-2"></i> My Leaves
+                </a>
+                <a href="{{ url_for('my_payslips') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint == 'my_payslips' %}bg-gray-700{% endif %}">
+                    <i class="fas fa-indian-rupee-sign mr-2"></i> My Payslips
+                </a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint == 'dashboard' %}bg-gray-700{% endif %}">
+                    <i class="fas fa-gauge-high mr-2"></i> Dashboard
+                </a>
+                <a href="{{ url_for('employees') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint in ['employees', 'add_employee', 'employee_profile', 'edit_employee'] %}
+                              bg-gray-700
+                          {% endif %}">
+                    <i class="fas fa-users mr-2"></i> Employees
+                </a>
+                <a href="{{ url_for('attendance') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint in ['attendance', 'mark_attendance'] %}bg-gray-700{% endif %}">
+                    <i class="fas fa-clock mr-2"></i> Attendance
+                </a>
+                <a href="{{ url_for('leaves') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint in ['leaves', 'apply_leave'] %}bg-gray-700{% endif %}">
+                    <i class="fas fa-calendar-alt mr-2"></i> Leave Management
+                </a>
+                {% if current_user.role in ['HR'] %}
+                <a href="{{ url_for('payroll') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint in ['payroll', 'generate_payroll', 'view_payslip'] %}bg-gray-700{% endif %}">
+                    <i class="fas fa-indian-rupee-sign mr-2"></i> Payroll
+                </a>
+                {% endif %}
+                {% if current_user.role in ['HR', 'Manager'] %}
+                <a href="{{ url_for('reports') }}"
+                   class="block px-4 py-3 hover:bg-gray-700
+                          {% if request.endpoint in ['reports', 'attendance_report', 'leave_report', 'payroll_report'] %}
+                              bg-gray-700
+                          {% endif %}">
+                    <i class="fas fa-chart-bar mr-2"></i> Reports
+                </a>
+                {% endif %}
+            {% endif %}
+        </nav>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+
+        <!-- TOP BAR -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="flex items-center justify-between px-4 py-3 md:px-6">
+
+                <div class="flex items-center space-x-3">
+                    <!-- hamburger for mobile -->
+                    <button class="md:hidden text-gray-700" onclick="toggleSidebar()">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h2 class="text-lg md:text-xl font-semibold text-gray-800">
+                        {% block page_title %}Dashboard{% endblock %}
+                    </h2>
+                </div>
+
+                <!-- RIGHT SIDE: notifications + user + logout -->
+                <div class="flex items-center space-x-4 text-sm relative">
+
+                    <!-- 🔔 Notification Bell -->
+                    <div class="relative" id="notif-wrapper">
+                        <button id="notifBell"
+                                class="relative focus:outline-none">
+                            <i class="fas fa-bell text-xl text-gray-700"></i>
+
+                            {% if header_unread_count|default(0) > 0 %}
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full px-1">
+                                {{ header_unread_count }}
+                            </span>
+                            {% endif %}
+                        </button>
+
+                        <!-- Dropdown -->
+                        <div id="notifDropdown"
+                             class="hidden absolute right-0 mt-2 w-80 bg-white shadow-lg rounded-lg z-50">
+                            <div class="p-3 border-b flex justify-between items-center">
+                                <span class="font-semibold text-sm">Notifications</span>
+                                <span class="text-xs text-gray-500">
+                                    {{ header_unread_count|default(0) }} unread
+                                </span>
+                            </div>
+
+                            <div class="max-h-80 overflow-y-auto">
+                                {% if header_notifications %}
+                                    {% for n in header_notifications %}
+                                    <form method="POST"
+                                          action="{{ url_for('mark_notification_read', notif_id=n.id) }}"
+                                          class="block w-full text-left border-b last:border-b-0">
+                                        <button class="w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                                            <div class="flex justify-between">
+                                                <span class="font-medium {% if not n.is_read %}text-gray-900{% else %}text-gray-600{% endif %}">
+                                                    {{ n.message }}
+                                                </span>
+                                                {% if not n.is_read %}
+                                                <span class="text-[10px] text-blue-500 font-semibold ml-2">NEW</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="text-xs text-gray-400 mt-1">
+                                                {{ n.created_at.strftime('%d %b %Y %I:%M %p') }}
+                                            </div>
+                                        </button>
+                                    </form>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="px-4 py-3 text-sm text-gray-500">
+                                        No notifications.
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <span class="hidden sm:inline text-gray-600">
+                        {{ current_user.username }} ({{ current_user.role }})
+                    </span>
+
+                    <!-- Logout -->
+                    <a href="{{ url_for('logout') }}"
+                       class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded text-xs sm:text-sm flex items-center gap-1">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden xs:inline">Logout</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-6">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-msg mb-4 p-4 rounded text-sm
+                                    {% if category == 'success' %}bg-green-100 text-green-700
+                                    {% elif category == 'danger' %}bg-red-100 text-red-700
+                                    {% elif category == 'warning' %}bg-yellow-100 text-yellow-700
+                                    {% else %}bg-blue-100 text-blue-700{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+{% else %}
+    {% block auth_content %}{% endblock %}
+{% endif %}
+
+{% block scripts %}{% endblock %}
+
+<script>
+    // Sidebar toggle for mobile
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const isHidden = sidebar.classList.contains('-translate-x-full');
+
+        if (isHidden) {
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+        } else {
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        }
+    }
+
+    // Auto-hide flash messages after 2 seconds
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.flash-msg');
+        alerts.forEach(alert => {
+            alert.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+            alert.style.opacity = "0";
+            alert.style.transform = "translateY(-10px)";
+            setTimeout(() => alert.remove(), 500);
+        });
+    }, 2000);
+
+    // 🔔 Notification dropdown toggle
+    document.addEventListener('DOMContentLoaded', function () {
+        const bell = document.getElementById('notifBell');
+        const dropdown = document.getElementById('notifDropdown');
+
+        if (!bell || !dropdown) return;
+
+        bell.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdown.classList.toggle('hidden');
+        });
+
+        // Close when clicking outside
+        document.addEventListener('click', function () {
+            if (!dropdown.classList.contains('hidden')) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // Prevent closing when clicking inside dropdown
+        dropdown.addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+    });
+</script>
+
+</body>
+</html>

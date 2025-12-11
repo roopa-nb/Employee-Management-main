@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}My Payslips - A2Z Workhub{% endblock %}
+{% block page_title %}My Payslips{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Month</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Basic Salary</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Allowances</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Deductions</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bonus</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gross Salary</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Net Salary</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% if payslips %}
+                    {% for payslip in payslips %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {{ payslip.month.strftime('%B %Y') }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            ₹{{ "%.2f"|format(payslip.basic_salary) }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            ₹{{ "%.2f"|format(payslip.allowances) }}
+                        </td>
+
+                        {# 🔹 Use recalculated total deductions from map #}
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            ₹{{ "%.2f"|format(total_deductions_map[payslip.id]) }}
+                        </td>
+
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            ₹{{ "%.2f"|format(payslip.bonus) }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap font-semibold">
+                            ₹{{ "%.2f"|format(payslip.gross_salary) }}
+                        </td>
+
+                        {# 🔹 Use recalculated net salary from map #}
+                        <td class="px-6 py-4 whitespace-nowrap font-bold text-green-600">
+                            ₹{{ "%.2f"|format(net_salary_map[payslip.id]) }}
+                        </td>
+
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <a href="{{ url_for('view_payslip', id=payslip.id) }}"
+                               class="text-blue-500 hover:text-blue-700">
+                                <i class="fas fa-eye mr-1"></i>View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="px-6 py-4 text-center text-gray-500">
+                            No payslips found.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

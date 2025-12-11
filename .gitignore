@@ -1,0 +1,17 @@
+.pythonlibs
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+instance/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.venv
+venv/
+ENV/
+env/
+.DS_Store
+*.log

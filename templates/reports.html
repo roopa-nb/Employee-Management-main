@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - A2Z Workhub{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-center mb-4">
+            <i class="fas fa-clock text-blue-500 text-5xl mb-4"></i>
+            <h3 class="text-xl font-bold mb-2">Attendance Report</h3>
+            <p class="text-gray-600 mb-4">Generate attendance reports by date range</p>
+            <a href="{{ url_for('attendance_report') }}" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded inline-block">
+                Generate Report
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-center mb-4">
+            <i class="fas fa-calendar-alt text-green-500 text-5xl mb-4"></i>
+            <h3 class="text-xl font-bold mb-2">Leave Report</h3>
+            <p class="text-gray-600 mb-4">Generate leave reports by date range</p>
+            <a href="{{ url_for('leave_report') }}" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded inline-block">
+                Generate Report
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-center mb-4">
+            <i class="fas fa-dollar-sign text-purple-500 text-5xl mb-4"></i>
+            <h3 class="text-xl font-bold mb-2">Payroll Report</h3>
+            <p class="text-gray-600 mb-4">Generate payroll reports by month</p>
+            <a href="{{ url_for('payroll_report') }}" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-2 rounded inline-block">
+                Generate Report
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="mt-8 bg-white rounded-lg shadow p-6">
+    <h3 class="text-lg font-semibold mb-4">Quick Stats</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="border rounded p-4">
+            <p class="text-gray-600 text-sm">Total Reports Generated</p>
+            <p class="text-2xl font-bold">-</p>
+        </div>
+        <div class="border rounded p-4">
+            <p class="text-gray-600 text-sm">Most Requested Report</p>
+            <p class="text-2xl font-bold">Attendance</p>
+        </div>
+        <div class="border rounded p-4">
+            <p class="text-gray-600 text-sm">Last Generated</p>
+            <p class="text-2xl font-bold">-</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

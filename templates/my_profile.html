@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - A2Z Workhub{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow p-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 border-b pb-2">Personal Information</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-sm text-gray-500">Full Name</label>
+                    <p class="font-medium">{{ employee.first_name }} {{ employee.last_name }}</p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500">Email</label>
+                    <p class="font-medium">{{ employee.email }}</p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500">Phone</label>
+                    <p class="font-medium">{{ employee.phone or 'N/A' }}</p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500">Date of Birth</label>
+                    <p class="font-medium">{{ employee.date_of_birth.strftime('%B %d, %Y') }}</p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500">Address</label>
+                    <p class="font-medium">{{ employee.address or 'N/A' }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 border-b pb-2">Employment Information</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-sm text-gray-500">Employee ID</label>
+                    <p class="font-medium">#{{ employee.id }}</p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500">Department</label>
+                    <p class="font-medium">{{ employee.department.name }}</p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500">Position</label>
+                    <p class="font-medium">{{ employee.position }}</p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500">Hire Date</label>
+                    <p class="font-medium">{{ employee.hire_date.strftime('%B %d, %Y') }}</p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500">Status</label>
+                    <p>
+                        <span class="px-3 py-1 rounded-full text-sm {% if employee.status == 'active' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            {{ employee.status|title }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ CHANGE PASSWORD BUTTON -->
+    <div class="mt-6 text-right">
+        <a href="{{ url_for('change_password') }}"
+           class="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded">
+            Change Password
+        </a>
+    </div>
+
+</div>
+{% endblock %}

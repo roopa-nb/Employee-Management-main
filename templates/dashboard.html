@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HRMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- TOP CARDS -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+    <div class="bg-white p-6 rounded-lg shadow">
+        <p class="text-gray-500 text-sm">Total Employees</p>
+        <h3 class="text-3xl font-bold text-gray-800">{{ total_employees }}</h3>
+    </div>
+
+    <!-- On Leave Today (clickable) -->
+<div
+    class="bg-white p-6 rounded-lg shadow cursor-pointer hover:shadow-md hover:bg-gray-50 transition"
+    onclick="window.location='{{ url_for('leaves', date=today.strftime('%d-%m-%Y'), status='approved') }}'">
+    <p class="text-gray-500 text-sm">On Leave Today</p>
+    <h3 class="text-3xl font-bold text-gray-800">{{ employees_on_leave }}</h3>
+    <p class="text-xs text-gray-400 mt-1">Click to view list</p>
+</div>
+
+
+    <div class="bg-white p-6 rounded-lg shadow">
+        <p class="text-gray-500 text-sm">Pending Requests</p>
+        <h3 class="text-3xl font-bold text-gray-800">{{ pending_leave_requests }}</h3>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow">
+        <p class="text-gray-500 text-sm">Payrolls This Month</p>
+        <h3 class="text-3xl font-bold text-gray-800">{{ payrolls_this_month }}</h3>
+    </div>
+</div>
+
+<!-- CHARTS -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold mb-4">Department-wise Employee Distribution</h3>
+        <canvas id="departmentChart"></canvas>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold mb-4">Monthly Salary Expense (Last 6 Months)</h3>
+        <canvas id="salaryChart"></canvas>
+    </div>
+</div>
+
+<!-- LEAVES + BIRTHDAYS -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Leaves -->
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold mb-4">Recent Leave Requests</h3>
+        <div class="space-y-3">
+            {% for leave in recent_leaves %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div>
+                    <p class="font-medium">
+                        {{ leave.employee.first_name }} {{ leave.employee.last_name }}
+                    </p>
+                    <p class="text-sm text-gray-600">
+                        {{ leave.start_date }} to {{ leave.end_date }}
+                    </p>
+                </div>
+                <span class="px-3 py-1 text-xs rounded-full 
+                    {% if leave.status == 'approved' %}bg-green-100 text-green-800
+                    {% elif leave.status == 'rejected' %}bg-red-100 text-red-800
+                    {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                    {{ leave.status }}
+                </span>
+            </div>
+            {% endfor %}
+            {% if not recent_leaves %}
+            <p class="text-gray-500 text-center">No recent leave requests</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Upcoming Birthdays -->
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold mb-4">Upcoming Birthdays</h3>
+        <div class="space-y-3">
+            {% for employee in upcoming_birthdays %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div>
+                    <p class="font-medium">
+                        {{ employee.first_name }} {{ employee.last_name }}
+                    </p>
+                    <p class="text-sm text-gray-600">
+                        {{ employee.date_of_birth.strftime('%B %d') if employee.date_of_birth is not none else '' }}
+                    </p>
+                </div>
+                <i class="fas fa-birthday-cake text-pink-500 text-xl"></i>
+            </div>
+            {% endfor %}
+            {% if not upcoming_birthdays %}
+            <p class="text-gray-500 text-center">No birthdays this month</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- UPCOMING HOLIDAYS -->
+<div class="bg-white p-6 rounded-lg shadow mt-6">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">Upcoming Holidays</h3>
+        <span class="text-xs text-gray-500">
+            Showing next {{ upcoming_holidays|length }} holiday{{ '' if upcoming_holidays|length == 1 else 's' }}
+        </span>
+    </div>
+
+    {% if upcoming_holidays %}
+        <div class="space-y-3">
+            {% for h in upcoming_holidays %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div>
+                    <p class="font-medium">{{ h.name }}</p>
+                    <p class="text-sm text-gray-600">
+                        {{ h.date.strftime('%A, %d %B %Y') }}
+                    </p>
+                </div>
+
+                {% set days_left = (h.date - today).days %}
+                <span class="px-3 py-1 text-xs rounded-full
+                    {% if days_left == 0 %} bg-blue-100 text-blue-800
+                    {% elif days_left == 1 %} bg-green-100 text-green-800
+                    {% elif days_left <= 7 %} bg-red-100 text-red-800
+                    {% else %} bg-gray-200 text-gray-700 {% endif %}">
+                    {% if days_left == 0 %}
+                        Today
+                    {% elif days_left == 1 %}
+                        Tomorrow
+                    {% else %}
+                        In {{ days_left }} days
+                    {% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-gray-500 text-center">No upcoming holidays.</p>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<!-- Chart Data -->
+<script id="dept-data" type="application/json">{{ dept_data | tojson }}</script>
+<script id="salary-data" type="application/json">{{ monthly_salary_data | tojson }}</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deptData = JSON.parse(document.getElementById('dept-data').textContent);
+    const salaryData = JSON.parse(document.getElementById('salary-data').textContent);
+
+    new Chart(document.getElementById('departmentChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(deptData),
+            datasets: [{
+                data: Object.values(deptData)
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('salaryChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(salaryData).reverse(),
+            datasets: [{
+                label: 'Salary Expense',
+                data: Object.values(salaryData).reverse()
+            }]
+        }
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}My Attendance - A2Z Workhub{% endblock %}
+{% block page_title %}My Attendance Records{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Check In</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Check Out</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hours</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% if attendance_records %}
+                    {% for record in attendance_records %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ record.date.strftime('%B %d, %Y') }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ record.check_in if record.check_in else 'N/A' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ record.check_out if record.check_out else 'N/A' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ "%.2f"|format(record.hours_worked) if record.hours_worked else 'N/A' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-3 py-1 rounded-full text-sm {% if record.status == 'present' %}bg-green-100 text-green-700{% elif record.status == 'absent' %}bg-red-100 text-red-700{% elif record.status == 'half-day' %}bg-yellow-100 text-yellow-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                                {{ record.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-gray-500">No attendance records found.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

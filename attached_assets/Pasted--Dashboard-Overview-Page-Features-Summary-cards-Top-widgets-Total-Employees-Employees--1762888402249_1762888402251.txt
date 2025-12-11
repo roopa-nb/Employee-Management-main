@@ -1,0 +1,179 @@
+🖥️ Dashboard Overview Page
+
+Features:
+
+📊 Summary cards (Top widgets):
+
+Total Employees
+
+Employees on Leave Today
+
+Pending Leave Requests
+
+Payrolls Processed This Month
+
+📈 Charts & Visuals:
+
+Attendance Summary (Chart.js or ApexCharts)
+
+Department-wise Employee Distribution
+
+Monthly Salary Expense Graph
+
+🔔 Notifications section:
+
+Latest leave requests
+
+Recent employee updates
+
+Upcoming birthdays or holidays
+
+📂 Quick Navigation Links:
+
+“Manage Employees” → /employees
+
+“View Attendance” → /attendance
+
+“Approve Leaves” → /leaves
+
+“Run Payroll” → /payroll
+
+“View Reports” → /reports
+
+UI (Tailwind Example):
+A sidebar on the left, top navbar for profile/logout, and cards & charts in the main content area.
+
+🧩 Modules (Accessed via Dashboard Sidebar)
+1. 👤 Employee Management Module
+
+Features:
+
+Add / Edit / Delete Employee
+
+View all employees in table form
+
+Search + Filter (by department, role, status)
+
+Upload documents (optional)
+
+Employee profile page (personal info, job details, attendance summary)
+
+Dashboard Shortcut: “Manage Employees”
+
+2. 🕒 Attendance Module
+
+Features:
+
+View daily / monthly attendance logs
+
+Mark attendance (for HR or self-check-in)
+
+Filter by date range, employee, or department
+
+Auto-calculate total working hours
+
+Generate attendance report
+
+Dashboard Shortcut: “View Attendance”
+
+3. 🌴 Leave Management Module
+
+Features:
+
+Apply for leave (employee portal)
+
+Approve / Reject leave (HR view)
+
+Track leave history
+
+Leave balance tracker (optional)
+
+Leave calendar view
+
+Dashboard Shortcut: “Approve Leaves”
+
+4. 💰 Payroll Module
+
+Features:
+
+Define salary structure per employee
+
+Calculate monthly payroll (basic, deductions, bonuses)
+
+Generate payslips (PDF or HTML)
+
+Payroll history list
+
+Export payroll report (CSV / Excel)
+
+Dashboard Shortcut: “Run Payroll”
+
+5. 📈 Performance Management Module
+
+Features:
+
+Add performance reviews / ratings
+
+Set performance goals
+
+Performance history view per employee
+
+Summary chart on dashboard
+
+Dashboard Shortcut: “Performance Review”
+
+6. 📋 Reports & Analytics Module
+
+Features:
+
+Attendance report
+
+Leave report
+
+Payroll report
+
+Export to PDF/Excel
+
+Visual graphs (Tailwind + Chart.js)
+
+Dashboard Shortcut: “Reports”
+
+7. ⚙️ Settings Module
+
+Features:
+
+Manage departments and job roles
+
+Manage leave types and holidays
+
+Update company info (name, logo, policies)
+
+User roles (HR, Manager, Employee)
+
+System configuration
+
+Dashboard Shortcut: “Settings”
+
+8. 🔐 Authentication & User Management
+
+Features:
+
+Login / Logout
+
+Role-based access (HR, Employee, Manager)
+
+Profile management (edit name, password, avatar)
+
+Forgot password (optional)
+
+9. 🧠 Employee Self-Service (Optional Add-on)
+
+Features:
+
+Employee login portal
+
+View personal details, attendance, leaves, and payslips
+
+Apply for leave
+
+Download documents

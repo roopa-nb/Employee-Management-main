@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard - A2Z Workhub{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- TOP CARDS -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <p class="text-gray-500 text-sm">Total Attendance</p>
+        <p class="text-3xl font-bold text-gray-800">{{ total_attendance }}</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <p class="text-gray-500 text-sm">Present Days</p>
+        <p class="text-3xl font-bold text-green-600">{{ present_days }}</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <p class="text-gray-500 text-sm">Pending Leaves</p>
+        <p class="text-3xl font-bold text-orange-600">{{ pending_leaves }}</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <p class="text-gray-500 text-sm">Total Payslips</p>
+        <p class="text-3xl font-bold text-purple-600">{{ total_payslips }}</p>
+    </div>
+
+</div>
+
+<!-- ATTENDANCE + LEAVES -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <!-- Recent Attendance -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <h3 class="text-lg font-semibold">Recent Attendance</h3>
+        </div>
+
+        <div class="p-6">
+            {% if recent_attendance %}
+            <div class="space-y-3">
+                {% for record in recent_attendance %}
+                <div class="flex justify-between border-b pb-2">
+                    <div>
+                        <p class="font-medium">
+                            {{ record.date.strftime('%B %d, %Y') if record.date else 'N/A' }}
+                        </p>
+                        <p class="text-sm text-gray-500">
+                            {{ record.check_in if record.check_in else 'N/A' }}
+                        </p>
+                    </div>
+
+                    <span class="px-3 py-1 rounded-full text-sm
+                        {% if record.status == 'present' %}bg-green-100 text-green-700
+                        {% elif record.status == 'absent' %}bg-red-100 text-red-700
+                        {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                        {{ record.status|title }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <p class="text-gray-500">No attendance records found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Leaves -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <h3 class="text-lg font-semibold">Recent Leave Requests</h3>
+        </div>
+
+        <div class="p-6">
+            {% if recent_leaves %}
+            <div class="space-y-3">
+                {% for leave in recent_leaves %}
+                <div class="flex justify-between border-b pb-2">
+                    <div>
+                        <p class="font-medium">{{ leave.leave_type.name }}</p>
+                        <p class="text-sm text-gray-500">
+                            {{ leave.start_date.strftime('%b %d') }} -
+                            {{ leave.end_date.strftime('%b %d, %Y') }}
+                        </p>
+                    </div>
+
+                    <span class="px-3 py-1 rounded-full text-sm
+                        {% if leave.status == 'approved' %}bg-green-100 text-green-700
+                        {% elif leave.status == 'rejected' %}bg-red-100 text-red-700
+                        {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                        {{ leave.status|title }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <p class="text-gray-500">No leave requests found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- UPCOMING HOLIDAYS (read-only) -->
+<div class="bg-white rounded-lg shadow mt-6 p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">Upcoming Holidays</h3>
+        <span class="text-xs text-gray-500">
+            Showing next {{ upcoming_holidays|length }} holiday{{ '' if upcoming_holidays|length == 1 else 's' }}
+        </span>
+    </div>
+
+    {% if upcoming_holidays %}
+        <div class="space-y-3">
+            {% for h in upcoming_holidays %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div>
+                    <p class="font-medium">{{ h.name }}</p>
+                    <p class="text-sm text-gray-600">
+                        {{ h.date.strftime('%A, %d %B %Y') }}
+                    </p>
+                </div>
+
+                {% set days_left = (h.date - today).days %}
+                <span class="px-3 py-1 rounded-full text-xs
+                    {% if days_left == 0 %} bg-blue-100 text-blue-800
+                    {% elif days_left == 1 %} bg-green-100 text-green-800
+                    {% elif days_left <= 7 %} bg-red-100 text-red-800
+                    {% else %} bg-gray-200 text-gray-700 {% endif %}">
+                    {% if days_left == 0 %}
+                        Today
+                    {% elif days_left == 1 %}
+                        Tomorrow
+                    {% else %}
+                        In {{ days_left }} days
+                    {% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-gray-500 text-center">No upcoming holidays.</p>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- No extra scripts needed here -->
+{% endblock %}

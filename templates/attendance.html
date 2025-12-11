@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - A2Z Workhub{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">Attendance Records</h2>
+        {% if current_user.role in ['HR', 'Manager'] %}
+        <!-- ✅ Pass selected date to mark_attendance so HR always works date-wise -->
+        <a href="{{ url_for('mark_attendance', date=date_filter) }}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+            <i class="fas fa-plus mr-2"></i>Mark Attendance
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- ✅ Filters + Download CSV -->
+    <form method="GET" class="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Date -->
+        <input
+            type="date"
+            name="date"
+            value="{{ date_filter }}"
+            class="px-3 py-2 border border-gray-300 rounded"
+        >
+
+        <!-- Employee -->
+        <select name="employee" class="px-3 py-2 border border-gray-300 rounded">
+            <option value="">All Employees</option>
+            {% for emp in employees %}
+            <option value="{{ emp.id }}" {% if request.args.get('employee') == emp.id|string %}selected{% endif %}>
+                {{ emp.first_name }} {{ emp.last_name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <!-- Department -->
+        <select name="department" class="px-3 py-2 border border-gray-300 rounded">
+            <option value="">All Departments</option>
+            {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if request.args.get('department') == dept.id|string %}selected{% endif %}>
+                {{ dept.name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <!-- Filter + Download -->
+        <div class="flex flex-col gap-2">
+            <button type="submit" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+                <i class="fas fa-search mr-2"></i>Filter
+            </button>
+
+            <!-- ✅ Download that day's attendance as CSV -->
+            <a href="{{ url_for('attendance',
+                                 date=date_filter,
+                                 employee=request.args.get('employee', ''),
+                                 department=request.args.get('department', ''),
+                                 export='csv') }}"
+               class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-center">
+                Download Attendance (CSV)
+            </a>
+        </div>
+    </form>
+
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Check In</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Check Out</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hours Worked</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for record in attendance_records %}
+                <tr>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        {{ record.employee.first_name }} {{ record.employee.last_name }}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        {{ record.date }}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs rounded-full
+                            {% if record.status == 'present' %}
+                                bg-green-100 text-green-800
+                            {% elif record.status == 'half-day' %}
+                                bg-yellow-100 text-yellow-800
+                            {% elif record.status == 'leave' %}
+                                bg-blue-100 text-blue-800
+                            {% else %}
+                                bg-red-100 text-red-800
+                            {% endif %}">
+                            {{ record.status }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">{{ record.check_in or '-' }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap">{{ record.check_out or '-' }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap">{{ record.hours_worked }}</td>
+                </tr>
+                {% endfor %}
+
+                {% if not attendance_records %}
+                <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                        No attendance records found
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

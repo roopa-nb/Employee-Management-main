@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}My Leaves - A2Z Workhub{% endblock %}
+{% block page_title %}My Leave Applications{% endblock %}
+
+{% block content %}
+
+<!-- Apply Leave Button -->
+<div class="mb-6">
+    <a href="{{ url_for('apply_leave') }}"
+       class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded inline-flex items-center">
+        <i class="fas fa-plus mr-2"></i>Apply for Leave
+    </a>
+</div>
+
+<!-- Leave Balances Section -->
+<div class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-bold mb-4">My Leave Balances</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for lt in leave_types %}
+            {% set allowed = monthly_allowed.get(lt.id) %}
+            {% set used = monthly_used.get(lt.id, 0) %}
+            {% set remaining = monthly_remaining.get(lt.id) %}
+
+            <div class="border rounded-lg p-4 shadow-sm bg-gray-50">
+                <h3 class="font-semibold text-lg mb-2 text-gray-700">{{ lt.name }}</h3>
+
+                {# --- Sick & Casual: 1 paid day per month --- #}
+                {% if lt.name in ['Sick Leave', 'Casual Leave'] %}
+                    <p class="text-sm text-gray-600 mb-1">
+                        <strong>Monthly Allowed (Paid):</strong> {{ allowed }} day
+                    </p>
+                    <p class="text-sm text-gray-600 mb-1">
+                        <strong>Used this Month:</strong> {{ used }} day{{ 's' if used != 1 else '' }}
+                    </p>
+                    <p class="text-sm text-gray-700 mb-1">
+                        <strong>Remaining this Month:</strong>
+                        <span class="font-bold {% if remaining > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                            {{ remaining }} day{{ 's' if remaining != 1 else '' }}
+                        </span>
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">
+                        After this, extra {{ lt.name }} will be treated as <strong>Unpaid Leave</strong>.
+                    </p>
+
+                {# --- Earned Leave: carryover of unused paid Sick/Casual --- #}
+                {% elif lt.name == 'Earned Leave' %}
+                    <p class="text-sm text-gray-600">
+                        Earned Leave is <strong>carryover of unused paid Sick &amp; Casual leave</strong>
+                        from previous months.
+                    </p>
+                    <p class="text-sm text-gray-600 mt-2">
+                        <strong>Used so far:</strong> {{ earned_used_total }} day{{ 's' if earned_used_total != 1 else '' }}
+                    </p>
+
+                {# --- Unpaid Leave: no limit, salary deduction --- #}
+                {% elif lt.name == 'Unpaid Leave' %}
+                    <p class="text-sm text-gray-600">
+                        Unpaid Leave is used when your paid monthly Sick/Casual quota is over.
+                        Salary will be deducted as per company policy.
+                    </p>
+                    <p class="text-sm text-gray-600 mt-2">
+                        <strong>Used so far:</strong> {{ unpaid_used_total }} day{{ 's' if unpaid_used_total != 1 else '' }}
+                    </p>
+
+                {# --- Compensatory Leave: HR approved --- #}
+                {% elif lt.name == 'Compensatory Leave' %}
+                    <p class="text-sm text-gray-600">
+                        Compensatory Leave is granted when you work on holidays or extra hours,
+                        as approved by HR.
+                    </p>
+                    <p class="text-sm text-gray-600 mt-2">
+                        <strong>Used so far:</strong> {{ comp_used_total }} day{{ 's' if comp_used_total != 1 else '' }}
+                    </p>
+
+                {# Fallback for any other type (if ever added) #}
+                {% else %}
+                    <p class="text-sm text-gray-600 mb-1">
+                        <strong>Monthly Allowed:</strong>
+                        {% if allowed is not none %}
+                            {{ allowed }} day{{ 's' if allowed != 1 else '' }}
+                        {% else %}
+                            As per HR approval
+                        {% endif %}
+                    </p>
+                    <p class="text-sm text-gray-600 mb-1">
+                        <strong>Used this Month:</strong> {{ used }} day{{ 's' if used != 1 else '' }}
+                    </p>
+                    <p class="text-sm text-gray-700">
+                        <strong>Remaining this Month:</strong>
+                        {% if allowed is not none %}
+                            <span class="font-bold {% if remaining > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                                {{ remaining }} day{{ 's' if remaining != 1 else '' }}
+                            </span>
+                        {% else %}
+                            <span class="font-bold text-gray-700">Not limited</span>
+                        {% endif %}
+                    </p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Leave History Table -->
+<div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Leave Type</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Start Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">End Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Days</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reason</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Applied On</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% if leave_records %}
+                    {% for leave in leave_records %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ leave.leave_type.name }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ leave.start_date.strftime('%b %d, %Y') }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ leave.end_date.strftime('%b %d, %Y') }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ leave.days }}</td>
+                        <td class="px-6 py-4">{{ leave.reason }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-3 py-1 rounded-full text-sm 
+                                {% if leave.status == 'approved' %}
+                                    bg-green-100 text-green-700
+                                {% elif leave.status == 'rejected' %}
+                                    bg-red-100 text-red-700
+                                {% else %}
+                                    bg-yellow-100 text-yellow-700
+                                {% endif %}">
+                                {{ leave.status|title }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ leave.created_at.strftime('%b %d, %Y') }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                            No leave applications found.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

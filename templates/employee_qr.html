@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}QR for Attendance{% endblock %}
+
+{% block content %}
+<div class="flex justify-center mt-10">
+    <div class="bg-white p-6 shadow rounded-lg w-96 text-center">
+
+        <h2 class="text-xl font-semibold mb-2">
+            {{ employee.first_name }} {{ employee.last_name }} – Attendance QR
+        </h2>
+
+        <p class="text-gray-600 mb-4">
+            Scan this QR at the office entrance to mark check-in / check-out.
+        </p>
+
+        <img src="{{ url_for('static', filename='qr_codes/' + qr_filename) }}"
+             alt="QR Code"
+             class="mx-auto w-48 h-48 border rounded">
+
+        <p class="text-gray-500 text-sm mt-3">
+            You can print this or save it on your phone.
+        </p>
+
+    </div>
+</div>
+{% endblock %}

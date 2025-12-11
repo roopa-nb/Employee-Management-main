@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Apply Leave - A2Z Workhub{% endblock %}
+{% block page_title %}Apply for Leave{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow p-6 max-w-2xl mx-auto">
+    <form method="POST">
+        <div class="space-y-6">
+            <div>
+                <label class="block text-gray-700 font-bold mb-2">Leave Type*</label>
+                <select name="leave_type_id" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                    <option value="">Select Leave Type</option>
+                    {% for lt in leave_types %}
+                        {% if lt.name in ['Sick Leave', 'Casual Leave', 'Earned Leave'] %}
+                            <option value="{{ lt.id }}">
+                                {{ lt.name }} (1 paid day per month)
+                            </option>
+                        {% elif lt.name == 'Unpaid Leave' %}
+                            <option value="{{ lt.id }}">
+                                Unpaid Leave (used after paid quota is over)
+                            </option>
+                        {% elif lt.name == 'Compensatory Leave' %}
+                            <option value="{{ lt.id }}">
+                                Compensatory Leave (as per HR approval)
+                            </option>
+                        {% else %}
+                            <option value="{{ lt.id }}">{{ lt.name }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Start Date*</label>
+                    <input type="date" name="start_date" required
+                           class="w-full px-3 py-2 border border-gray-300 rounded">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">End Date*</label>
+                    <input type="date" name="end_date" required
+                           class="w-full px-3 py-2 border border-gray-300 rounded">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-bold mb-2">Reason*</label>
+                <textarea name="reason" rows="4" required
+                          class="w-full px-3 py-2 border border-gray-300 rounded"></textarea>
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-end space-x-4">
+            <a href="{{ url_for('leaves') }}"
+               class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded">
+                Submit Request
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

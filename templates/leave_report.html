@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Leave Report - A2Z Workhub{% endblock %}
+{% block page_title %}Leave Report{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow p-6">
+    <form method="GET" class="mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-gray-700 font-bold mb-2">Start Date*</label>
+                <input type="date" name="start_date" value="{{ start_date }}" required class="w-full px-3 py-2 border border-gray-300 rounded">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-bold mb-2">End Date*</label>
+                <input type="date" name="end_date" value="{{ end_date }}" required class="w-full px-3 py-2 border border-gray-300 rounded">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+                    <i class="fas fa-search mr-2"></i>Generate Report
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {% if records %}
+    <div class="mb-4 flex justify-end">
+        <a href="{{ url_for('leave_report', start_date=start_date, end_date=end_date, export='csv') }}" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded">
+            <i class="fas fa-download mr-2"></i>Export to CSV
+        </a>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Leave Type</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Start Date</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">End Date</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Days</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reason</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for record in records %}
+                <tr>
+                    <td class="px-4 py-4 whitespace-nowrap">{{ record.employee.first_name }} {{ record.employee.last_name }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap">{{ record.leave_type.name }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap">{{ record.start_date }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap">{{ record.end_date }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap">{{ record.days }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap">{{ record.status }}</td>
+                    <td class="px-4 py-4">{{ record.reason }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

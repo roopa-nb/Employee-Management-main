@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Payslip - A2Z Workhub{% endblock %}
+{% block page_title %}Payslip{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow p-8 max-w-4xl mx-auto">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">PAYSLIP</h1>
+        <p class="text-gray-600">For the month of {{ payroll.month.strftime('%B %Y') }}</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-8 mb-8">
+        <div>
+            <h3 class="font-bold text-gray-700 mb-3">Employee Details</h3>
+            <div class="space-y-2">
+                <p><span class="font-semibold">Name:</span> {{ payroll.employee.first_name }} {{ payroll.employee.last_name }}</p>
+                <p><span class="font-semibold">Email:</span> {{ payroll.employee.email }}</p>
+                <p><span class="font-semibold">Department:</span> {{ payroll.employee.department.name if payroll.employee.department else '-' }}</p>
+                <p><span class="font-semibold">Position:</span> {{ payroll.employee.position }}</p>
+            </div>
+        </div>
+        <div>
+            <h3 class="font-bold text-gray-700 mb-3">Payment Details</h3>
+            <div class="space-y-2">
+                <p><span class="font-semibold">Payment Date:</span> {{ payroll.created_at.strftime('%B %d, %Y') }}</p>
+                <p><span class="font-semibold">Payroll ID:</span> #{{ payroll.id }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-t border-b py-4 mb-6">
+        <h3 class="font-bold text-gray-700 mb-4">Earnings</h3>
+        <div class="space-y-2">
+            <div class="flex justify-between">
+                <span>Basic Salary:</span>
+                <span>₹{{ payroll.basic_salary }}</span>
+            </div>
+            <div class="flex justify-between text-sm text-gray-500">
+                <span>Per Day Salary (for unpaid leave):</span>
+                <span>₹{{ '%.2f'|format(per_day_salary) }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span>Allowances:</span>
+                <span>₹{{ payroll.allowances }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span>Bonus:</span>
+                <span>₹{{ payroll.bonus }}</span>
+            </div>
+            <div class="flex justify-between font-bold text-lg border-t pt-2">
+                <span>Gross Salary:</span>
+                <span>₹{{ payroll.gross_salary }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-b py-4 mb-6">
+    <h3 class="font-bold text-gray-700 mb-4">Deductions</h3>
+    <div class="space-y-2">
+        <div class="flex justify-between">
+            <span>Unpaid Leave ({{ unpaid_days }} day{% if unpaid_days != 1 %}s{% endif %})</span>
+            <span>₹{{ '%.2f'|format(unpaid_deduction) }}</span>
+        </div>
+        <div class="flex justify-between">
+            <span>Other Deductions</span>
+            <span>₹{{ '%.2f'|format(other_deductions) }}</span>
+        </div>
+        <div class="flex justify-between font-bold text-lg border-t pt-2">
+            <span>Total Deductions:</span>
+            <span>₹{{ '%.2f'|format(unpaid_deduction + other_deductions) }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="bg-blue-50 p-4 rounded-lg">
+    <div class="flex justify-between items-center">
+        <span class="text-xl font-bold">Net Salary:</span>
+        <span class="text-2xl font-bold text-blue-600">
+            ₹{{ '%.2f'|format(payroll.gross_salary - (unpaid_deduction + other_deductions)) }}
+        </span>
+    </div>
+</div>
+
+
+    <div class="mt-8 text-center">
+        <button onclick="window.print()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded">
+            <i class="fas fa-print mr-2"></i>Print Payslip
+        </button>
+        <a href="{{ url_for('payroll') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded ml-4">
+            Back to Payroll
+        </a>
+    </div>
+</div>
+{% endblock %}
